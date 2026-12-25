@@ -264,6 +264,109 @@ export default function DynamicInvoicePage({
       lineAmountUSD: "Amount"
     };
 
+    function handlePrintInvoice() {
+
+  if (
+    !masters ||
+    !result ||
+    !previewRequest ||
+    loading ||
+    error ||
+    result.lines.length !== lines.length
+  ) {
+    return;
+  }
+
+  function getOptionLabel(
+    options: DropdownOption[],
+    id: string
+  ): string {
+    return options.find(
+      (option) => option.id === id
+    )?.label ?? id;
+  }
+
+  const selectedBank = masters.banks.find(
+    (bank) => bank.id === header.bankId
+  );
+
+  const printableLines = lines.map(
+    (line, index) => {
+
+      const calculatedLine = result.lines[index];
+
+      return {
+        itemId: line.itemId,
+
+        itemName: getOptionLabel(
+          masters.items,
+          line.itemId
+        ),
+
+        ...(weightBased
+          ? {
+              cartons: Number(line.cartons),
+              kgPerCarton: Number(line.kgPerCarton)
+            }
+          : {}),
+
+        quantity: calculatedLine.quantity,
+
+        unitRateUSD: calculatedLine.unitRateUSD,
+
+        lineAmountUSD: calculatedLine.lineAmountUSD
+      };
+    }
+  );
+
+  const subtotalCents = result.lines.reduce(
+    (sum, line) =>
+      sum + Math.round(line.lineAmountUSD * 100),
+    0
+  );
+
+  const totalCents = Math.round(
+    result.totalUSD * 100
+  );
+
+  const invoice: PrintableInvoice = {
+
+    template: template,
+
+    destinationCountry: getOptionLabel(
+      masters.countries,
+      header.destinationCountryId
+    ),
+
+    loadingPort: getOptionLabel(
+      masters.ports,
+      header.loadingPortId
+    ),
+
+    dischargePort: getOptionLabel(
+      masters.ports,
+      header.dischargePortId
+    ),
+
+    bank: {
+      name: selectedBank?.label ?? header.bankId
+    },
+
+    lines: printableLines,
+
+    subtotalUSD: subtotalCents / 100,
+
+    discountPct: template.discountPct,
+
+    discountUSD:
+      (subtotalCents - totalCents) / 100,
+
+    totalUSD: result.totalUSD
+  };
+
+  setPrintInvoice(invoice);
+}
+
   function renderBankSection() {
 
     if (!masters) {
@@ -532,10 +635,16 @@ export default function DynamicInvoicePage({
         >
           Reset invoice
         </button>
-          <button
+        <button
   type="button"
   className="print-button no-print"
-  onClick={() => window.print()}
+  disabled={
+    !result ||
+    !previewRequest ||
+    loading ||
+    !!error
+  }
+  onClick={handlePrintInvoice}
 >
   Print Invoice
 </button>
