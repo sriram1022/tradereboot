@@ -532,6 +532,13 @@ export default function DynamicInvoicePage({
         >
           Reset invoice
         </button>
+          <button
+  type="button"
+  className="print-button no-print"
+  onClick={() => window.print()}
+>
+  Print Invoice
+</button>
 
       </div>
 
