@@ -1,0 +1,29 @@
+{
+  "name": "Rivet Hardware Test",
+  "fields": {
+    "destinationCountryId": "Ship-to country",
+    "loadingPortId": "Loading port",
+    "dischargePortId": "Discharge port",
+    "bankId": "Payment bank",
+    "itemId": "Description",
+    "unitRateUSD": "Unit price (USD)",
+    "quantity": "Quantity",
+    "lineAmountUSD": "Line total",
+    "subtotalUSD": "Subtotal",
+    "discountPct": "Discount %",
+    "discountUSD": "Discount",
+    "totalUSD": "Grand total"
+  },
+  "layout": {
+    "bankPosition": "below",
+    "columns": [
+      "itemId",
+      "unitRateUSD",
+      "quantity",
+      "lineAmountUSD"
+    ]
+  },
+  "pricingId": "discount",
+  "discountPct": 5,
+  "quantityFormula": null
+}

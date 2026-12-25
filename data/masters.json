@@ -1,0 +1,620 @@
+{
+  "countries": [
+    {
+      "id": "AE",
+      "name": "United Arab Emirates"
+    },
+    {
+      "id": "OM",
+      "name": "Oman"
+    },
+    {
+      "id": "DE",
+      "name": "Germany"
+    },
+    {
+      "id": "IN",
+      "name": "India"
+    },
+    {
+      "id": "SG",
+      "name": "Singapore"
+    },
+    {
+      "id": "US",
+      "name": "United States"
+    },
+    {
+      "id": "NL",
+      "name": "Netherlands"
+    },
+    {
+      "id": "GB",
+      "name": "United Kingdom"
+    },
+    {
+      "id": "JP",
+      "name": "Japan"
+    },
+    {
+      "id": "AU",
+      "name": "Australia"
+    },
+    {
+      "id": "EG",
+      "name": "Egypt"
+    }
+  ],
+  "ports": [
+    {
+      "id": "P01",
+      "name": "Mundra",
+      "countryId": "IN"
+    },
+    {
+      "id": "P02",
+      "name": "Chennai",
+      "countryId": "IN"
+    },
+    {
+      "id": "P03",
+      "name": "Jebel Ali",
+      "countryId": "AE"
+    },
+    {
+      "id": "P04",
+      "name": "Salalah",
+      "countryId": "OM"
+    },
+    {
+      "id": "P05",
+      "name": "Hamburg",
+      "countryId": "DE"
+    },
+    {
+      "id": "P06",
+      "name": "Nhava Sheva",
+      "countryId": "IN"
+    },
+    {
+      "id": "P07",
+      "name": "Cochin",
+      "countryId": "IN"
+    },
+    {
+      "id": "P08",
+      "name": "Abu Dhabi",
+      "countryId": "AE"
+    },
+    {
+      "id": "P09",
+      "name": "Sohar",
+      "countryId": "OM"
+    },
+    {
+      "id": "P10",
+      "name": "Bremerhaven",
+      "countryId": "DE"
+    },
+    {
+      "id": "P11",
+      "name": "Singapore",
+      "countryId": "SG"
+    },
+    {
+      "id": "P12",
+      "name": "Los Angeles",
+      "countryId": "US"
+    },
+    {
+      "id": "P13",
+      "name": "New York",
+      "countryId": "US"
+    },
+    {
+      "id": "P14",
+      "name": "Rotterdam",
+      "countryId": "NL"
+    },
+    {
+      "id": "P15",
+      "name": "Felixstowe",
+      "countryId": "GB"
+    },
+    {
+      "id": "P16",
+      "name": "Yokohama",
+      "countryId": "JP"
+    },
+    {
+      "id": "P17",
+      "name": "Melbourne",
+      "countryId": "AU"
+    },
+    {
+      "id": "P18",
+      "name": "Alexandria",
+      "countryId": "EG"
+    }
+  ],
+  "banks": [
+    {
+      "id": "B01",
+      "name": "Harbour Bank",
+      "last4": "5142"
+    },
+    {
+      "id": "B02",
+      "name": "Summit Bank",
+      "last4": "8021"
+    },
+    {
+      "id": "B03",
+      "name": "Harbour Bank",
+      "last4": "0396"
+    },
+    {
+      "id": "B04",
+      "name": "Delta Trade Bank",
+      "last4": "2064"
+    }
+  ],
+  "items": [
+    {
+      "id": "I01",
+      "name": "Cotton towels",
+      "unitRateUSD": 4.5
+    },
+    {
+      "id": "I02",
+      "name": "Linen napkins",
+      "unitRateUSD": 2.5
+    },
+    {
+      "id": "I03",
+      "name": "Brass handles",
+      "unitRateUSD": 25
+    },
+    {
+      "id": "I04",
+      "name": "Steel hinges",
+      "unitRateUSD": 12.5
+    },
+    {
+      "id": "I05",
+      "name": "Cotton throws",
+      "unitRateUSD": 18
+    },
+    {
+      "id": "I06",
+      "name": "Cotton pillowcases",
+      "unitRateUSD": 3.75
+    },
+    {
+      "id": "I07",
+      "name": "Brass hinges",
+      "unitRateUSD": 14.25
+    },
+    {
+      "id": "I08",
+      "name": "Steel handles",
+      "unitRateUSD": 16.8
+    },
+    {
+      "id": "I09",
+      "name": "Linen tablecloths",
+      "unitRateUSD": 21.5
+    },
+    {
+      "id": "I10",
+      "name": "Steel bolts",
+      "unitRateUSD": 0.95
+    },
+    {
+      "id": "I11",
+      "name": "Drawer knobs",
+      "unitRateUSD": 5.15
+    },
+    {
+      "id": "I12",
+      "name": "Bath mats",
+      "unitRateUSD": 8.75
+    },
+    {
+      "id": "I13",
+      "name": "Frozen boneless buffalo meat",
+      "unitRateUSD": 4750
+    },
+    {
+      "id": "I14",
+      "name": "Frozen buffalo cuts",
+      "unitRateUSD": 4200
+    }
+  ],
+  "pricing": [
+    {
+      "id": "standard",
+      "name": "Standard pricing"
+    },
+    {
+      "id": "discount",
+      "name": "Percentage discount"
+    }
+  ],
+  "fields": [
+    {
+      "fieldKey": "destinationCountryId",
+      "scope": "Header",
+      "control": "Dropdown",
+      "sourceTable": "countries",
+      "behaviour": "Show the country name. Save its ID."
+    },
+    {
+      "fieldKey": "loadingPortId",
+      "scope": "Header",
+      "control": "Dropdown",
+      "sourceTable": "ports",
+      "behaviour": "Show port and country. Save the origin port ID."
+    },
+    {
+      "fieldKey": "dischargePortId",
+      "scope": "Header",
+      "control": "Dropdown",
+      "sourceTable": "ports",
+      "behaviour": "Save the arrival port ID separately."
+    },
+    {
+      "fieldKey": "bankId",
+      "scope": "Header",
+      "control": "Dropdown",
+      "sourceTable": "banks",
+      "behaviour": "Show bank and last four digits. Save its ID."
+    },
+    {
+      "fieldKey": "itemId",
+      "scope": "Line",
+      "control": "Dropdown",
+      "sourceTable": "items",
+      "behaviour": "On change, update this line’s price and amount."
+    },
+    {
+      "fieldKey": "quantity",
+      "scope": "Line",
+      "control": "Input or result",
+      "sourceTable": null,
+      "behaviour": "Enter units or calculate tonnes from the carton inputs."
+    },
+    {
+      "fieldKey": "unitRateUSD",
+      "scope": "Line",
+      "control": "Lookup",
+      "sourceTable": "items",
+      "behaviour": "Use the item rate. I13 and I14 are priced per tonne."
+    },
+    {
+      "fieldKey": "lineAmountUSD",
+      "scope": "Line",
+      "control": "Calculated",
+      "sourceTable": null,
+      "behaviour": "Round quantity × unit rate to cents, half up."
+    },
+    {
+      "fieldKey": "subtotalUSD",
+      "scope": "Totals",
+      "control": "Calculated",
+      "sourceTable": null,
+      "behaviour": "Sum rounded amounts for the current lines."
+    },
+    {
+      "fieldKey": "pricingId",
+      "scope": "Template",
+      "control": "Choice",
+      "sourceTable": "pricing",
+      "behaviour": "Save standard or discount for this template."
+    },
+    {
+      "fieldKey": "discountPct",
+      "scope": "Template",
+      "control": "Percentage",
+      "sourceTable": null,
+      "behaviour": "Enter 0 to 100. Store 5 for 5% in app data."
+    },
+    {
+      "fieldKey": "discountUSD",
+      "scope": "Totals",
+      "control": "Calculated",
+      "sourceTable": null,
+      "behaviour": "Round subtotal × percent ÷ 100. Standard gives zero."
+    },
+    {
+      "fieldKey": "totalUSD",
+      "scope": "Totals",
+      "control": "Calculated",
+      "sourceTable": null,
+      "behaviour": "Subtract the rounded discount from the subtotal."
+    },
+    {
+      "fieldKey": "cartons",
+      "scope": "Line",
+      "control": "Whole number",
+      "sourceTable": null,
+      "behaviour": "For weight pricing, enter a positive carton count."
+    },
+    {
+      "fieldKey": "kgPerCarton",
+      "scope": "Line",
+      "control": "Number",
+      "sourceTable": null,
+      "behaviour": "Enter kg per carton when using weight pricing."
+    },
+    {
+      "fieldKey": "quantityFormula",
+      "scope": "Template",
+      "control": "Expression",
+      "sourceTable": null,
+      "behaviour": "Use cartons and kgPerCarton. Leave null for unit pricing."
+    }
+  ],
+  "aliases": [
+    {
+      "label": "Destination country",
+      "fieldKey": "destinationCountryId",
+      "action": "bind"
+    },
+    {
+      "label": "Ship-to country",
+      "fieldKey": "destinationCountryId",
+      "action": "bind"
+    },
+    {
+      "label": "Country of destination",
+      "fieldKey": "destinationCountryId",
+      "action": "bind"
+    },
+    {
+      "label": "Final destination country",
+      "fieldKey": "destinationCountryId",
+      "action": "bind"
+    },
+    {
+      "label": "Port of loading",
+      "fieldKey": "loadingPortId",
+      "action": "bind"
+    },
+    {
+      "label": "Loading port",
+      "fieldKey": "loadingPortId",
+      "action": "bind"
+    },
+    {
+      "label": "Load port",
+      "fieldKey": "loadingPortId",
+      "action": "bind"
+    },
+    {
+      "label": "POL",
+      "fieldKey": "loadingPortId",
+      "action": "bind"
+    },
+    {
+      "label": "Port of discharge",
+      "fieldKey": "dischargePortId",
+      "action": "bind"
+    },
+    {
+      "label": "Discharge port",
+      "fieldKey": "dischargePortId",
+      "action": "bind"
+    },
+    {
+      "label": "Unloading port",
+      "fieldKey": "dischargePortId",
+      "action": "bind"
+    },
+    {
+      "label": "Beneficiary bank",
+      "fieldKey": "bankId",
+      "action": "bind"
+    },
+    {
+      "label": "Payment bank",
+      "fieldKey": "bankId",
+      "action": "bind"
+    },
+    {
+      "label": "Bank account",
+      "fieldKey": "bankId",
+      "action": "bind"
+    },
+    {
+      "label": "Bank details",
+      "fieldKey": "bankId",
+      "action": "bind"
+    },
+    {
+      "label": "Item",
+      "fieldKey": "itemId",
+      "action": "bind"
+    },
+    {
+      "label": "Description",
+      "fieldKey": "itemId",
+      "action": "bind"
+    },
+    {
+      "label": "Description of goods",
+      "fieldKey": "itemId",
+      "action": "bind"
+    },
+    {
+      "label": "Product",
+      "fieldKey": "itemId",
+      "action": "bind"
+    },
+    {
+      "label": "Item description",
+      "fieldKey": "itemId",
+      "action": "bind"
+    },
+    {
+      "label": "Qty",
+      "fieldKey": "quantity",
+      "action": "bind"
+    },
+    {
+      "label": "Quantity",
+      "fieldKey": "quantity",
+      "action": "bind"
+    },
+    {
+      "label": "Qty.",
+      "fieldKey": "quantity",
+      "action": "bind"
+    },
+    {
+      "label": "Rate (USD)",
+      "fieldKey": "unitRateUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Unit price (USD)",
+      "fieldKey": "unitRateUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Unit rate",
+      "fieldKey": "unitRateUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Price per unit",
+      "fieldKey": "unitRateUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Amount (USD)",
+      "fieldKey": "lineAmountUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Line amount",
+      "fieldKey": "lineAmountUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Line total",
+      "fieldKey": "lineAmountUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Subtotal",
+      "fieldKey": "subtotalUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Sub total",
+      "fieldKey": "subtotalUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Discount %",
+      "fieldKey": "discountPct",
+      "action": "bind"
+    },
+    {
+      "label": "Discount rate",
+      "fieldKey": "discountPct",
+      "action": "bind"
+    },
+    {
+      "label": "Discount",
+      "fieldKey": "discountUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Discount amount",
+      "fieldKey": "discountUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Total (USD)",
+      "fieldKey": "totalUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Invoice total",
+      "fieldKey": "totalUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Grand total",
+      "fieldKey": "totalUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Port",
+      "fieldKey": null,
+      "action": "review"
+    },
+    {
+      "label": "POD",
+      "fieldKey": null,
+      "action": "review"
+    },
+    {
+      "label": "Country",
+      "fieldKey": null,
+      "action": "review"
+    },
+    {
+      "label": "Value",
+      "fieldKey": null,
+      "action": "review"
+    },
+    {
+      "label": "No. of cartons",
+      "fieldKey": "cartons",
+      "action": "bind"
+    },
+    {
+      "label": "Cartons",
+      "fieldKey": "cartons",
+      "action": "bind"
+    },
+    {
+      "label": "Kg per carton",
+      "fieldKey": "kgPerCarton",
+      "action": "bind"
+    },
+    {
+      "label": "Kgs per carton",
+      "fieldKey": "kgPerCarton",
+      "action": "bind"
+    },
+    {
+      "label": "Country of Final Destination",
+      "fieldKey": "destinationCountryId",
+      "action": "bind"
+    },
+    {
+      "label": "Bank name",
+      "fieldKey": "bankId",
+      "action": "bind"
+    },
+    {
+      "label": "Rate",
+      "fieldKey": "unitRateUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Amount",
+      "fieldKey": "lineAmountUSD",
+      "action": "bind"
+    },
+    {
+      "label": "Total",
+      "fieldKey": "totalUSD",
+      "action": "bind"
+    }
+  ]
+}

@@ -1,0 +1,788 @@
+import InvoicePrintPreview
+  from "../components/InvoicePrintPreview";
+
+import type {
+  PrintableInvoice
+} from "../types/print.types";
+
+
+import {
+  useEffect,
+  useMemo,
+  useState
+} from "react";
+
+import type {
+  PublishedTemplate
+} from "../types/template.types";
+
+import type {
+  DropdownOption,
+  EditableInvoiceLine,
+  InvoiceHeaderInput,
+  InvoiceMasterOptions
+} from "../types/invoice.types";
+
+import {
+  fetchInvoiceMasters
+} from "../services/invoice-master.service";
+
+import {
+  createInvoiceLine,
+  createInvoiceHeader,
+  buildPreviewRequest,
+  getFieldLabel,
+  isWeightBased,
+  formatUSD
+} from "../utils/invoice.utils";
+
+import {
+  useInvoicePreview
+} from "../hooks/useInvoicePreview";
+
+import InvoiceTotals
+  from "../components/InvoiceTotals";
+
+interface Props {
+  template: PublishedTemplate;
+  onBack: () => void;
+}
+
+interface SelectProps {
+  label: string;
+  value: string;
+  options: DropdownOption[];
+  onChange: (value: string) => void;
+}
+
+function InvoiceSelect({
+  label,
+  value,
+  options,
+  onChange
+}: SelectProps) {
+
+  return (
+
+    <label className="invoice-select-field">
+
+      <span>{label}</span>
+
+      <select
+        value={value}
+        onChange={(event) =>
+          onChange(event.target.value)
+        }
+      >
+
+        <option value="">
+          Select {label}
+        </option>
+
+        {options.map((option) => (
+
+          <option
+            key={option.id}
+            value={option.id}
+          >
+            {option.label}
+          </option>
+
+        ))}
+
+      </select>
+
+    </label>
+  );
+}
+
+export default function DynamicInvoicePage({
+  template,
+  onBack
+}: Props) {
+
+  // Master data state
+  const [masters, setMasters] =
+    useState<InvoiceMasterOptions | null>(
+      null
+    );
+
+  const [masterError, setMasterError] =
+    useState("");
+
+  const [printInvoice, setPrintInvoice] =
+  useState<PrintableInvoice | null>(null);
+
+  // Invoice header state
+  const [header, setHeader] =
+    useState<InvoiceHeaderInput>(
+      createInvoiceHeader
+    );
+
+  // Invoice item rows
+  const [lines, setLines] =
+    useState<EditableInvoiceLine[]>(
+      () => [createInvoiceLine()]
+    );
+
+  const weightBased =
+    isWeightBased(template);
+
+  // Load master data
+  useEffect(() => {
+
+    let active = true;
+
+    fetchInvoiceMasters()
+
+      .then((data) => {
+
+        if (active) {
+          setMasters(data);
+        }
+
+      })
+
+      .catch((error) => {
+
+        console.error(
+          "Master data loading failed:",
+          error
+        );
+
+        if (active) {
+          setMasterError(
+            "Unable to load invoice master data"
+          );
+        }
+
+      });
+
+    return () => {
+      active = false;
+    };
+
+  }, []);
+
+  // Prepare request for backend
+  const previewRequest = useMemo(
+    () => buildPreviewRequest(
+      template,
+      header,
+      lines
+    ),
+    [template, header, lines]
+  );
+
+  // Automatic backend calculation
+  const {
+    result,
+    error,
+    loading
+  } = useInvoicePreview(
+    previewRequest
+  );
+
+  function updateHeader(
+    key: keyof InvoiceHeaderInput,
+    value: string
+  ) {
+
+    setHeader((previous) => ({
+      ...previous,
+      [key]: value
+    }));
+  }
+
+  function updateLine(
+    rowId: string,
+    key: Exclude<
+      keyof EditableInvoiceLine,
+      "rowId"
+    >,
+    value: string
+  ) {
+
+    setLines((previous) =>
+      previous.map((line) =>
+        line.rowId === rowId
+          ? {
+              ...line,
+              [key]: value
+            }
+          : line
+      )
+    );
+  }
+
+  function addLine() {
+
+    setLines((previous) => [
+      ...previous,
+      createInvoiceLine()
+    ]);
+  }
+
+  function removeLine(
+    rowId: string
+  ) {
+
+    setLines((previous) => {
+
+      if (previous.length === 1) {
+        return previous;
+      }
+
+      return previous.filter(
+        (line) => line.rowId !== rowId
+      );
+
+    });
+  }
+
+  function label(
+    key: string,
+    fallback: string
+  ) {
+
+    return getFieldLabel(
+      template,
+      key,
+      fallback
+    );
+  }
+
+  // Default labels are only fallbacks
+  const columnLabels:
+    Record<string, string> = {
+
+      itemId: "Item",
+      cartons: "Cartons",
+      kgPerCarton: "Kg per carton",
+      quantity: "Quantity",
+      unitRateUSD: "Rate",
+      lineAmountUSD: "Amount"
+    };
+
+  function renderBankSection() {
+
+    if (!masters) {
+      return null;
+    }
+
+    
+
+    return (
+
+      <div className="invoice-bank-section">
+
+        <InvoiceSelect
+          label={label(
+            "bankId",
+            "Bank"
+          )}
+
+          value={header.bankId}
+
+          options={masters.banks}
+
+          onChange={(value) =>
+            updateHeader("bankId", value)
+          }
+        />
+
+      </div>
+    );
+  }
+
+  // Render each column dynamically
+  function renderCell(
+    column: string,
+    line: EditableInvoiceLine,
+    index: number
+  ) {
+
+    const calculatedLine =
+      result?.lines[index];
+
+    switch (column) {
+
+      case "itemId":
+
+        return (
+
+          <select
+            aria-label={`Item ${index + 1}`}
+
+            value={line.itemId}
+
+            onChange={(event) =>
+              updateLine(
+                line.rowId,
+                "itemId",
+                event.target.value
+              )
+            }
+          >
+
+            <option value="">
+              Select item
+            </option>
+
+            {masters?.items.map((item) => (
+
+              <option
+                key={item.id}
+                value={item.id}
+              >
+                {item.label}
+              </option>
+
+            ))}
+
+          </select>
+        );
+
+      case "cartons":
+
+        return (
+
+          <input
+            aria-label={`Cartons ${index + 1}`}
+            type="number"
+            min="1"
+            step="1"
+
+            value={line.cartons}
+
+            onChange={(event) =>
+              updateLine(
+                line.rowId,
+                "cartons",
+                event.target.value
+              )
+            }
+          />
+        );
+
+      case "kgPerCarton":
+
+        return (
+
+          <input
+            aria-label={`Kg per carton ${index + 1}`}
+            type="number"
+            min="0"
+            step="any"
+
+            value={line.kgPerCarton}
+
+            onChange={(event) =>
+              updateLine(
+                line.rowId,
+                "kgPerCarton",
+                event.target.value
+              )
+            }
+          />
+        );
+
+      case "quantity":
+
+        if (weightBased) {
+
+          return (
+
+            <span className="invoice-readonly">
+
+              {calculatedLine
+                ? calculatedLine.quantity
+                    .toFixed(3)
+                : "—"}
+
+            </span>
+          );
+        }
+
+        return (
+
+          <input
+            aria-label={`Quantity ${index + 1}`}
+            type="number"
+            min="1"
+            step="1"
+
+            value={line.quantity}
+
+            onChange={(event) =>
+              updateLine(
+                line.rowId,
+                "quantity",
+                event.target.value
+              )
+            }
+          />
+        );
+
+      case "unitRateUSD":
+
+        return (
+
+          <span className="invoice-readonly">
+
+            {calculatedLine
+              ? formatUSD(
+                  calculatedLine.unitRateUSD
+                )
+              : "—"}
+
+          </span>
+        );
+
+      case "lineAmountUSD":
+
+        return (
+
+          <span className="invoice-readonly">
+
+            {calculatedLine
+              ? formatUSD(
+                  calculatedLine.lineAmountUSD
+                )
+              : "—"}
+
+          </span>
+        );
+
+      default:
+        return "—";
+    }
+  }
+
+  if (masterError) {
+
+    return (
+
+      <section className="dynamic-invoice">
+
+        <button onClick={onBack}>
+          Back to templates
+        </button>
+
+        <p role="alert">
+          {masterError}
+        </p>
+
+      </section>
+    );
+  }
+
+  if (!masters) {
+
+    return (
+
+      <section className="dynamic-invoice">
+
+        <button onClick={onBack}>
+          Back to templates
+        </button>
+
+        <p>Loading master data...</p>
+
+      </section>
+    );
+  }
+
+  if (printInvoice) {
+  return (
+    <InvoicePrintPreview
+      invoice={printInvoice}
+      onBack={() => setPrintInvoice(null)}
+    />
+  );
+}
+
+  return (
+
+    <section className="dynamic-invoice">
+
+      <div className="invoice-toolbar">
+
+        <button
+          className="invoice-secondary-button"
+          onClick={onBack}
+        >
+          Back to templates
+        </button>
+
+        <button
+          className="invoice-secondary-button"
+
+          onClick={() => {
+
+            setHeader(
+              createInvoiceHeader()
+            );
+
+            setLines([
+              createInvoiceLine()
+            ]);
+
+          }}
+        >
+          Reset invoice
+        </button>
+
+      </div>
+
+      <div className="invoice-document">
+
+        <header className="invoice-document-header">
+
+          <div>
+
+            <h2>COMMERCIAL INVOICE</h2>
+
+            <p>{template.name}</p>
+
+          </div>
+
+          <span className="invoice-currency">
+            USD
+          </span>
+
+        </header>
+
+        {/* Header master selections */}
+
+        <div className="invoice-header-grid">
+
+          <InvoiceSelect
+
+            label={label(
+              "destinationCountryId",
+              "Destination Country"
+            )}
+
+            value={
+              header.destinationCountryId
+            }
+
+            options={masters.countries}
+
+            onChange={(value) =>
+              updateHeader(
+                "destinationCountryId",
+                value
+              )
+            }
+          />
+
+          <InvoiceSelect
+
+            label={label(
+              "loadingPortId",
+              "Port of Loading"
+            )}
+
+            value={header.loadingPortId}
+
+            options={masters.ports}
+
+            onChange={(value) =>
+              updateHeader(
+                "loadingPortId",
+                value
+              )
+            }
+          />
+
+          <InvoiceSelect
+
+            label={label(
+              "dischargePortId",
+              "Port of Discharge"
+            )}
+
+            value={header.dischargePortId}
+
+            options={masters.ports}
+
+            onChange={(value) =>
+              updateHeader(
+                "dischargePortId",
+                value
+              )
+            }
+          />
+
+        </div>
+
+        {/* Bank above item table */}
+
+        {template.layout.bankPosition ===
+          "above" && renderBankSection()}
+
+        {/* Dynamic item table */}
+
+        <div className="dynamic-table-wrapper">
+
+          <table className="dynamic-invoice-table">
+
+            <thead>
+
+              <tr>
+
+                {template.layout.columns.map(
+                  (column) => (
+
+                    <th key={column}>
+
+                      {label(
+                        column,
+                        columnLabels[column] ??
+                          column
+                      )}
+
+                    </th>
+
+                  )
+                )}
+
+                <th className="invoice-actions">
+                  Action
+                </th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {lines.map((line, index) => (
+
+                <tr key={line.rowId}>
+
+                  {template.layout.columns.map(
+                    (column) => (
+
+                      <td key={column}>
+
+                        {renderCell(
+                          column,
+                          line,
+                          index
+                        )}
+
+                      </td>
+
+                    )
+                  )}
+
+                  <td className="invoice-actions">
+
+                    <button
+                      className="invoice-remove-button"
+
+                      disabled={lines.length === 1}
+
+                      onClick={() =>
+                        removeLine(line.rowId)
+                      }
+                    >
+                      Remove
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              ))}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <button
+          className="invoice-add-button"
+          onClick={addLine}
+        >
+          + Add item
+        </button>
+
+        {/* Bank below item table */}
+
+        {template.layout.bankPosition ===
+          "below" && renderBankSection()}
+
+        {/* Quantity formula */}
+
+        {weightBased && (
+
+          <div className="invoice-formula-info">
+
+            <strong>
+              Quantity formula
+            </strong>
+
+            <code>
+              {template.quantityFormula}
+            </code>
+
+          </div>
+
+        )}
+
+        {/* Backend calculation status */}
+
+        <div
+          className="invoice-calculation-status"
+          aria-live="polite"
+        >
+
+          {!previewRequest && (
+            <p>
+              Complete all required selections
+              and enter valid quantities.
+            </p>
+          )}
+
+          {loading && (
+            <p>Calculating invoice...</p>
+          )}
+
+          {error && (
+
+            <pre
+              className="invoice-error"
+              role="alert"
+            >
+              {error}
+            </pre>
+
+          )}
+
+          {result && !loading && (
+
+            <p className="invoice-success">
+              Invoice calculated successfully
+            </p>
+
+          )}
+
+        </div>
+
+        {/* Invoice totals */}
+
+        <InvoiceTotals
+          template={template}
+          result={result}
+        />
+
+      </div>
+
+    </section>
+  );
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Mira Export Test",
+  "fields": {
+    "destinationCountryId": "Destination country",
+    "loadingPortId": "Port of loading",
+    "dischargePortId": "Port of discharge",
+    "bankId": "Beneficiary bank",
+    "itemId": "Item",
+    "quantity": "Qty",
+    "unitRateUSD": "Rate (USD)",
+    "lineAmountUSD": "Amount (USD)",
+    "totalUSD": "Total (USD)"
+  },
+  "layout": {
+    "bankPosition": "above",
+    "columns": [
+      "itemId",
+      "quantity",
+      "unitRateUSD",
+      "lineAmountUSD"
+    ]
+  },
+  "pricingId": "standard",
+  "discountPct": 0,
+  "quantityFormula": null
+}

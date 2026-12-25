@@ -1,0 +1,17 @@
+node_modules/
+dist/
+
+.env
+*.log
+
+storage/uploads/*
+storage/logs/*
+
+data/app.sqlite
+data/app.sqlite-wal
+data/app.sqlite-shm
+
+coverage/
+
+*.sqlite-wal
+*.sqlite-shm

@@ -1,0 +1,30 @@
+{
+  "name": "Sample Export Invoice",
+  "fields": {
+    "destinationCountryId": "Country of Final Destination",
+    "loadingPortId": "Port of Loading",
+    "dischargePortId": "Port of Discharge",
+    "bankId": "Bank Name",
+    "itemId": "Description of Goods",
+    "cartons": "No. of cartons",
+    "kgPerCarton": "Kg per carton",
+    "quantity": "Quantity (MT)",
+    "unitRateUSD": "Rate",
+    "lineAmountUSD": "Amount",
+    "totalUSD": "Total"
+  },
+  "layout": {
+    "bankPosition": "below",
+    "columns": [
+      "itemId",
+      "cartons",
+      "kgPerCarton",
+      "quantity",
+      "unitRateUSD",
+      "lineAmountUSD"
+    ]
+  },
+  "pricingId": "standard",
+  "discountPct": 0,
+  "quantityFormula": "cartons * kgPerCarton / 1000"
+}
