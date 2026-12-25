@@ -15,3 +15,5 @@ coverage/
 
 *.sqlite-wal
 *.sqlite-shm
+
+data/app.sqlite

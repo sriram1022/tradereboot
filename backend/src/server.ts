@@ -56,6 +56,9 @@ if (fs.existsSync(frontendPath)) {
 app.listen(PORT, HOST, () => {
   console.log("================================");
   console.log("TradeReboot Backend Started");
+    console.log(
+    `Server running at http://${HOST}:${PORT}`
+  );
   console.log(`URL: http://${HOST}:${PORT}`);
   console.log(`Frontend: ${frontendPath}`);
   console.log("================================");
