@@ -54,5 +54,10 @@ export interface InvoiceMasterOptions {
   countries: DropdownOption[];
   ports: DropdownOption[];
   banks: DropdownOption[];
-  items: DropdownOption[];
+  items: ItemDropdownOption[];
 } 
+
+export interface ItemDropdownOption
+  extends DropdownOption {
+  pricingUnit: "unit" | "MT";
+}

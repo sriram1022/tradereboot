@@ -19,6 +19,7 @@ export interface Item {
   id: string;
   name: string;
   unitRateUSD: number;
+  pricingUnit: "unit" | "MT";
 }
 
 export interface Pricing {

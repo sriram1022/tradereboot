@@ -29,12 +29,18 @@ export function getBanks(): Bank[] {
     .all() as Bank[];
 }
 
-export function getItems(): Item[] {
-  return masterDb
+export function getItems(): (Item & {
+  pricingUnit: "unit" | "MT";
+})[] {
+  const items = masterDb
     .prepare("SELECT * FROM items ORDER BY id")
     .all() as Item[];
-}
 
+  return items.map((item) => ({
+    ...item,
+    pricingUnit: getItemPricingUnit(item.id)
+  }));
+}
 export function getPricing(): Pricing[] {
   return masterDb
     .prepare("SELECT * FROM pricing ORDER BY id")
@@ -103,4 +109,13 @@ export function getAllMasterData(): MasterData {
     fields: getFields(),
     aliases: getAliases()
   };
+}
+
+export function getItemPricingUnit(
+  itemId: string
+): "unit" | "MT" {
+  return itemId === "I13" ||
+         itemId === "I14"
+    ? "MT"
+    : "unit";
 }

@@ -9,6 +9,11 @@ interface NamedMaster {
   name: string;
 }
 
+interface ItemMaster extends NamedMaster {
+  unitRateUSD: number;
+  pricingUnit: "unit" | "MT";
+}
+
 
 interface BankMaster {
   id: string;
@@ -40,7 +45,7 @@ export async function fetchInvoiceMasters():
       "/masters/banks"
     ),
 
-    api.get<NamedMaster[]>(
+    api.get<ItemMaster[]>(
       "/masters/items"
     )
   ]);
@@ -83,11 +88,12 @@ export async function fetchInvoiceMasters():
       ),
 
     items:
-      itemsResponse.data.map(
-        (item) => ({
-          id: item.id,
-          label: item.name
-        })
-      )
+  itemsResponse.data.map(
+    (item) => ({
+      id: item.id,
+      label: item.name,
+      pricingUnit: item.pricingUnit
+    })
+  )
   };
 }

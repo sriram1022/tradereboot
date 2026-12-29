@@ -128,6 +128,42 @@ export default function DynamicInvoicePage({
   const weightBased =
     isWeightBased(template);
 
+    const compatibleItems = useMemo(() => {
+  return (masters?.items ?? []).filter(
+    (item) =>
+      item.pricingUnit ===
+      (weightBased ? "MT" : "unit")
+  );
+}, [masters, weightBased]);
+
+useEffect(() => {
+  if (!masters) return;
+
+  setLines((previous) => {
+    const updated = previous.map((line) => {
+      const isCompatible =
+        compatibleItems.some(
+          (item) => item.id === line.itemId
+        );
+
+      if (isCompatible) {
+        return line;
+      }
+
+      return {
+        ...line,
+        itemId: compatibleItems[0]?.id ?? ""
+      };
+    });
+
+    return updated.every(
+      (line, index) => line === previous[index]
+    )
+      ? previous
+      : updated;
+  });
+}, [masters, compatibleItems]);
+
   // Load master data
   useEffect(() => {
 
@@ -165,15 +201,34 @@ export default function DynamicInvoicePage({
   }, []);
 
   // Prepare request for backend
-  const previewRequest = useMemo(
-    () => buildPreviewRequest(
-      template,
-      header,
-      lines
-    ),
-    [template, header, lines]
+ const previewRequest = useMemo(() => {
+  if (!masters) {
+    return null;
+  }
+
+  const allItemsCompatible = lines.every(
+    (line) =>
+      compatibleItems.some(
+        (item) => item.id === line.itemId
+      )
   );
 
+  if (!allItemsCompatible) {
+    return null;
+  }
+
+  return buildPreviewRequest(
+    template,
+    header,
+    lines
+  );
+}, [
+  template,
+  header,
+  lines,
+  masters,
+  compatibleItems
+]);
   // Automatic backend calculation
   const {
     result,
@@ -215,13 +270,19 @@ export default function DynamicInvoicePage({
     );
   }
 
-  function addLine() {
-
-    setLines((previous) => [
-      ...previous,
-      createInvoiceLine()
-    ]);
+ function addLine() {
+  if (compatibleItems.length === 0) {
+    return;
   }
+
+  setLines((previous) => [
+    ...previous,
+    {
+      ...createInvoiceLine(),
+      itemId: compatibleItems[0].id
+    }
+  ]);
+}
 
   function removeLine(
     rowId: string
@@ -432,7 +493,7 @@ export default function DynamicInvoicePage({
               Select item
             </option>
 
-            {masters?.items.map((item) => (
+           {compatibleItems.map((item) => (
 
               <option
                 key={item.id}
@@ -627,9 +688,12 @@ export default function DynamicInvoicePage({
               createInvoiceHeader()
             );
 
-            setLines([
-              createInvoiceLine()
-            ]);
+           setLines([
+  {
+    ...createInvoiceLine(),
+    itemId: compatibleItems[0]?.id ?? ""
+  }
+]);
 
           }}
         >
@@ -824,6 +888,7 @@ export default function DynamicInvoicePage({
         <button
           className="invoice-add-button"
           onClick={addLine}
+           disabled={compatibleItems.length === 0}
         >
           + Add item
         </button>

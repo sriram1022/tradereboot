@@ -4,7 +4,8 @@ import {
   getCountryById,
   getPortById,
   getBankById,
-  getItemById
+  getItemById,
+  getItemPricingUnit
 } from "./master.service";
 
 import {
@@ -168,8 +169,7 @@ export function previewInvoice(
     // Official assessment master data:
     // I13 and I14 are priced per MT.
     const isWeightItem =
-      item.id === "I13" ||
-      item.id === "I14";
+  getItemPricingUnit(item.id) === "MT";
 
     if (isWeightBased !== isWeightItem) {
       throw new InvoiceValidationError(
