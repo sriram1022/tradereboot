@@ -9,9 +9,14 @@ export async function calculateInvoice(
   input: InvoicePreviewInput
 ): Promise<InvoicePreviewResult> {
 
+  const endpoint =
+    input.overrides !== undefined
+      ? "/preview/manual"
+      : "/preview";
+
   const response =
     await api.post<InvoicePreviewResult>(
-      "/preview",
+      endpoint,
       input
     );
 

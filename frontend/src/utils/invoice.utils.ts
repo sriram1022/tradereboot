@@ -16,7 +16,9 @@ export function createInvoiceLine():
     itemId: "",
     quantity: "1",
     cartons: "",
-    kgPerCarton: ""
+    kgPerCarton: "",
+    manualUnitRateUSD: "",
+    manualLineAmountUSD: ""
   };
 }
 
@@ -85,10 +87,10 @@ function positiveInteger(
 export function buildPreviewRequest(
   template: PublishedTemplate,
   header: InvoiceHeaderInput,
-  lines: EditableInvoiceLine[]
+  lines: EditableInvoiceLine[],
+  manualMode: boolean = false
 ): InvoicePreviewInput | null {
 
-  // All header selections are required
   if (
     !header.destinationCountryId ||
     !header.loadingPortId ||
@@ -126,9 +128,31 @@ export function buildPreviewRequest(
         return null;
       }
     }
+
+    if (manualMode) {
+
+      const manualValues = [
+        line.manualUnitRateUSD,
+        line.manualLineAmountUSD
+      ];
+
+      for (const value of manualValues) {
+
+        if (
+          value.trim() !== "" &&
+          (
+            !Number.isFinite(Number(value)) ||
+            Number(value) < 0
+          )
+        ) {
+          return null;
+        }
+      }
+    }
   }
 
-  return {
+  const request: InvoicePreviewInput = {
+
     templateId: template.id,
 
     ...header,
@@ -136,6 +160,7 @@ export function buildPreviewRequest(
     lines: lines.map((line) => {
 
       if (weightBased) {
+
         return {
           itemId: line.itemId,
           cartons: Number(line.cartons),
@@ -151,4 +176,28 @@ export function buildPreviewRequest(
       };
     })
   };
+
+  if (manualMode) {
+
+    request.overrides = lines.map((line) => ({
+
+      ...(line.manualUnitRateUSD.trim() !== ""
+        ? {
+            unitRateUSD: Number(
+              line.manualUnitRateUSD
+            )
+          }
+        : {}),
+
+      ...(line.manualLineAmountUSD.trim() !== ""
+        ? {
+            lineAmountUSD: Number(
+              line.manualLineAmountUSD
+            )
+          }
+        : {})
+    }));
+  }
+
+  return request;
 }

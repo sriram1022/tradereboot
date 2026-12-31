@@ -39,3 +39,28 @@ export const invoicePreviewSchema = z.object({
     .min(1, "At least one item is required")
     .max(500)
 });
+export const manualPriceOverrideSchema = z.object({
+  unitRateUSD: z.number()
+    .finite()
+    .nonnegative()
+    .optional(),
+
+  lineAmountUSD: z.number()
+    .finite()
+    .nonnegative()
+    .optional()
+}).strict();
+
+export const manualInvoicePreviewSchema =
+  invoicePreviewSchema.extend({
+    overrides: z.array(manualPriceOverrideSchema)
+      .min(1)
+      .max(500)
+  }).refine(
+    (data) =>
+      data.overrides.length === data.lines.length,
+    {
+      message: "Overrides must match invoice lines",
+      path: ["overrides"]
+    }
+  );

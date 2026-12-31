@@ -110,6 +110,9 @@ export default function DynamicInvoicePage({
   const [masterError, setMasterError] =
     useState("");
 
+  const [manualMode, setManualMode] =
+  useState(false);
+
   const [printInvoice, setPrintInvoice] =
   useState<PrintableInvoice | null>(null);
 
@@ -150,10 +153,12 @@ useEffect(() => {
         return line;
       }
 
-      return {
-        ...line,
-        itemId: compatibleItems[0]?.id ?? ""
-      };
+     return {
+  ...line,
+  itemId: compatibleItems[0]?.id ?? "",
+  manualUnitRateUSD: "",
+  manualLineAmountUSD: ""
+};
     });
 
     return updated.every(
@@ -202,6 +207,7 @@ useEffect(() => {
 
   // Prepare request for backend
  const previewRequest = useMemo(() => {
+
   if (!masters) {
     return null;
   }
@@ -220,14 +226,17 @@ useEffect(() => {
   return buildPreviewRequest(
     template,
     header,
-    lines
+    lines,
+    manualMode
   );
+
 }, [
   template,
   header,
   lines,
   masters,
-  compatibleItems
+  compatibleItems,
+  manualMode
 ]);
   // Automatic backend calculation
   const {
@@ -250,25 +259,45 @@ useEffect(() => {
   }
 
   function updateLine(
-    rowId: string,
-    key: Exclude<
-      keyof EditableInvoiceLine,
-      "rowId"
-    >,
-    value: string
-  ) {
+  rowId: string,
+  key: Exclude<
+    keyof EditableInvoiceLine,
+    "rowId"
+  >,
+  value: string
+) {
 
-    setLines((previous) =>
-      previous.map((line) =>
-        line.rowId === rowId
-          ? {
-              ...line,
-              [key]: value
-            }
-          : line
-      )
-    );
-  }
+  setLines((previous) =>
+    previous.map((line) => {
+
+      if (line.rowId !== rowId) {
+        return line;
+      }
+
+      const updated = {
+        ...line,
+        [key]: value
+      };
+
+      if (key === "itemId") {
+
+        updated.manualUnitRateUSD = "";
+        updated.manualLineAmountUSD = "";
+      }
+
+      if (
+        key === "manualUnitRateUSD" ||
+        key === "quantity" ||
+        key === "cartons" ||
+        key === "kgPerCarton"
+      ) {
+        updated.manualLineAmountUSD = "";
+      }
+
+      return updated;
+    })
+  );
+}
 
  function addLine() {
   if (compatibleItems.length === 0) {
@@ -590,33 +619,77 @@ useEffect(() => {
 
       case "unitRateUSD":
 
-        return (
+  return (
+    <input
+      type="number"
+      min="0"
+      step="any"
 
-          <span className="invoice-readonly">
+      value={
+        manualMode
+          ? line.manualUnitRateUSD
+          : result?.lines[index]?.unitRateUSD ?? ""
+      }
 
-            {calculatedLine
-              ? formatUSD(
-                  calculatedLine.unitRateUSD
-                )
-              : "—"}
+      placeholder={
+        result?.lines[index]?.unitRateUSD
+          ?.toFixed(2) ?? ""
+      }
 
-          </span>
-        );
+      readOnly={!manualMode}
+
+      onChange={(event) =>
+        updateLine(
+          line.rowId,
+          "manualUnitRateUSD",
+          event.target.value
+        )
+      }
+
+      title={
+        manualMode
+          ? "Enter custom unit price"
+          : "Price from master data"
+      }
+    />
+  );
 
       case "lineAmountUSD":
 
-        return (
+  return (
+    <input
+      type="number"
+      min="0"
+      step="0.01"
 
-          <span className="invoice-readonly">
+      value={
+        manualMode
+          ? line.manualLineAmountUSD
+          : result?.lines[index]?.lineAmountUSD ?? ""
+      }
 
-            {calculatedLine
-              ? formatUSD(
-                  calculatedLine.lineAmountUSD
-                )
-              : "—"}
+      placeholder={
+        result?.lines[index]?.lineAmountUSD
+          ?.toFixed(2) ?? ""
+      }
 
-          </span>
-        );
+      readOnly={!manualMode}
+
+      onChange={(event) =>
+        updateLine(
+          line.rowId,
+          "manualLineAmountUSD",
+          event.target.value
+        )
+      }
+
+      title={
+        manualMode
+          ? "Enter custom line amount"
+          : "Automatically calculated amount"
+      }
+    />
+  );
 
       default:
         return "—";
@@ -683,6 +756,8 @@ useEffect(() => {
           className="invoice-secondary-button"
 
           onClick={() => {
+
+            setManualMode(false);
 
             setHeader(
               createInvoiceHeader()
@@ -804,6 +879,46 @@ useEffect(() => {
           "above" && renderBankSection()}
 
         {/* Dynamic item table */}
+
+        <div className="manual-price-control">
+
+  <label>
+    <input
+      type="checkbox"
+      checked={manualMode}
+      onChange={(event) => {
+
+        const enabled =
+          event.target.checked;
+
+        setManualMode(enabled);
+
+        if (!enabled) {
+
+          setLines((previous) =>
+            previous.map((line) => ({
+              ...line,
+              manualUnitRateUSD: "",
+              manualLineAmountUSD: ""
+            }))
+          );
+        }
+      }}
+    />
+
+    Allow manual price override
+
+  </label>
+
+  {manualMode && (
+    <p>
+      Manual pricing enabled.
+      You can edit unit price and amount.
+      Clear an override to restore automatic pricing.
+    </p>
+  )}
+
+</div>
 
         <div className="dynamic-table-wrapper">
 

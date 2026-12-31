@@ -5,6 +5,11 @@ export interface InvoiceLineInput {
   kgPerCarton?: number;
 }
 
+export interface ManualPriceOverride {
+  unitRateUSD?: number;
+  lineAmountUSD?: number;
+}
+
 export interface InvoicePreviewInput {
   templateId: string;
   destinationCountryId: string;
@@ -12,6 +17,7 @@ export interface InvoicePreviewInput {
   dischargePortId: string;
   bankId: string;
   lines: InvoiceLineInput[];
+  overrides?: ManualPriceOverride[];
 }
 
 export interface InvoiceLineResult {
@@ -35,6 +41,9 @@ export interface EditableInvoiceLine {
   quantity: string;
   cartons: string;
   kgPerCarton: string;
+
+  manualUnitRateUSD: string;
+  manualLineAmountUSD: string;
 }
 
 // Editable invoice header

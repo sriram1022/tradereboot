@@ -17,7 +17,8 @@ import {
 } from "./formula.service";
 
 import {
-  invoicePreviewSchema
+  invoicePreviewSchema,
+  manualInvoicePreviewSchema
 } from "../schemas/invoice.schema";
 
 import type {
@@ -68,9 +69,17 @@ function toFiniteNumber(
   return result;
 }
 
+export interface ManualPriceOverride {
+  unitRateUSD?: number;
+  lineAmountUSD?: number;
+}
+
+
+
 // Main invoice calculation function
 export function previewInvoice(
-  input: unknown
+  input: unknown,
+  overrides: ManualPriceOverride[] = []
 ): InvoicePreviewResult {
 
   // STEP 1: Validate request structure
@@ -178,9 +187,12 @@ export function previewInvoice(
       );
     }
 
-    const rate = new Decimal(
-      item.unitRateUSD
-    );
+    const override = overrides[index];
+
+const rate = new Decimal(
+  override?.unitRateUSD ??
+  item.unitRateUSD
+);
 
     if (
       !rate.isFinite() ||
@@ -251,9 +263,24 @@ export function previewInvoice(
     }
 
     // STEP 7: Calculate and round line amount
-    const lineAmount = roundMoney(
-      quantity.times(rate)
-    );
+    const lineAmount =
+  override?.lineAmountUSD !== undefined
+    ? roundMoney(
+        new Decimal(override.lineAmountUSD)
+      )
+    : roundMoney(
+        quantity.times(rate)
+      );
+
+if (
+  !lineAmount.isFinite() ||
+  lineAmount.lt(0)
+) {
+  throw new InvoiceValidationError(
+    `${fieldPrefix}.lineAmountUSD`,
+    "Amount must be non-negative and finite"
+  );
+}
 
     // STEP 8: Add rounded line amount
     subtotal = subtotal.plus(lineAmount);
@@ -326,4 +353,19 @@ export function previewInvoice(
       "totalUSD"
     )
   };
+}
+
+export function previewManualInvoice(
+  input: unknown
+): InvoicePreviewResult {
+
+  const data =
+    manualInvoicePreviewSchema.parse(input);
+
+  const { overrides, ...invoice } = data;
+
+  return previewInvoice(
+    invoice,
+    overrides
+  );
 }
